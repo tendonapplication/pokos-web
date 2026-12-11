@@ -1,4 +1,4 @@
-"""Genera las imágenes de las bolsas de POPS & CO a partir de las etiquetas.
+"""Genera las imágenes de las bolsas de Pokos a partir de las etiquetas.
 
 Bolsa de celofán transparente de 18 x 40 cm, sello acanalado arriba,
 etiqueta de 8 x 12 cm al centro y palomitas visibles dentro.
@@ -8,7 +8,7 @@ Uso (desde la carpeta del proyecto):
 Requiere Pillow y NumPy:  python -m pip install pillow numpy
 
 Salida: assets/img/bolsas/<sabor>.webp, assets/img/etiquetas/<sabor>.webp
-y assets/img/palomitas/palomita-N.webp
+(la palomita de la portada sale de preparar_pokos.py)
 """
 import math
 import os
@@ -30,13 +30,13 @@ SABORES = {
     'tradicional': dict(
         base=(255, 250, 236), sombra=(190, 160, 110), luz=(255, 255, 250),
         casco=(196, 128, 44), polvo=[(255, 255, 255)], polvo_n=0),
-    'queso': dict(
+    'cheddar': dict(
         base=(255, 203, 102), sombra=(226, 146, 38), luz=(255, 232, 158),
         casco=(190, 110, 30), polvo=[(244, 140, 22), (255, 170, 40)], polvo_n=1.0),
     'queso-jalapeno': dict(
         base=(255, 206, 110), sombra=(224, 150, 48), luz=(255, 234, 166),
         casco=(190, 110, 30), polvo=[(244, 150, 30), (66, 120, 40), (66, 120, 40)], polvo_n=1.0),
-    'habanero-limon': dict(
+    'habanero': dict(
         base=(255, 178, 92), sombra=(222, 112, 40), luz=(255, 214, 152),
         casco=(180, 90, 30), polvo=[(214, 58, 28), (150, 192, 60)], polvo_n=1.0),
     'adobado': dict(
@@ -270,8 +270,7 @@ def generar_palomitas():
 
 
 if __name__ == '__main__':
-    for carpeta in ('bolsas', 'etiquetas', 'palomitas'):
+    for carpeta in ('bolsas', 'etiquetas'):
         os.makedirs(os.path.join(SALIDA, carpeta), exist_ok=True)
     for n, (sabor, pal) in enumerate(SABORES.items()):
         generar_bolsa(sabor, pal, os.path.join(ETIQUETAS, f'{sabor}.png'), semilla=7 + n)
-    generar_palomitas()

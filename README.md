@@ -1,19 +1,21 @@
-# POPS & CO — página web
+# pokos — página web
 
-Sitio web de POPS & CO (palomitas, Delicias, Chihuahua) para el dominio **popsandco.com.mx**.
+Sitio web de pokos, antes POPS & CO (palomitas, Delicias, Chihuahua) para el dominio **popsandco.com.mx**.
 
 Página estática: no necesita instalar nada ni compilar.
 
 ## Archivos
 - `index.html`: todo el contenido (textos, sabores, secciones).
-- `css/estilos.css`: diseño y colores (amarillo `#FFC72C`, morado `#4C1D7A`).
+- `css/estilos.css`: diseño y colores (morado uva `#4B1F73`, amarillo `#FFC93C`, crema `#FFFBEA`).
 - `js/main.js`: menú del celular, animaciones y formulario → WhatsApp
   (el número está en la constante `WHATSAPP`).
-- `assets/img/`: logo en versiones morado, blanco y negro, con y sin lema.
+- `assets/img/logo/`: logos de pokos en SVG (combinado, nombre solo y palomita).
+- `assets/img/ingredientes/`: ilustraciones de plastilina de cada sabor.
 - `assets/img/bolsas/`: bolsas de celofán con la etiqueta de cada sabor (generadas).
-- `assets/original/`: logo y etiquetas originales tal como los entregó el cliente.
+- `assets/original/etiquetas/`: etiquetas FINAL de pokos (de los PDF por sabor).
+- `herramientas/preparar_pokos.py`: copia logos, etiquetas e ilustraciones desde «POKOS MATERIAL» del escritorio (requiere `pip install pillow pymupdf`).
 - `herramientas/generar_bolsas.py`: vuelve a dibujar las bolsas si cambia una etiqueta.
-  Reemplazar la etiqueta en `assets/original/etiquetas/` y correr `python herramientas/generar_bolsas.py` (requiere `pip install pillow numpy`).
+  Correr primero `preparar_pokos.py` y luego `python herramientas/generar_bolsas.py` (requiere `pip install pillow numpy`).
 
 ## Verla en la computadora
 Dentro de esta carpeta:

@@ -1,4 +1,4 @@
-// POPS & CO — interacción de la página (v4)
+// pokos — interacción de la página (v5)
 
 // Número de WhatsApp que recibe los mensajes del formulario.
 // Formato: 52 + 10 dígitos, sin espacios ni signos.
@@ -52,7 +52,8 @@ if ('IntersectionObserver' in window) {
 /* ---------- Portada: puñitos de palomitas con física ---------- */
 const lienzo = document.getElementById('lienzo');
 const ctx = lienzo.getContext('2d');
-const fotos = [1, 2, 3, 4].map((n) => { const i = new Image(); i.src = `assets/img/palomitas/palomita-${n}.webp`; return i; });
+// Palomita de plastilina de la etiqueta Tradicional (cada una cae con su propio giro y tamaño)
+const fotos = [(() => { const i = new Image(); i.src = 'assets/img/palomitas/palomita.webp'; return i; })()];
 const piezas = [];
 let ancho = 0, alto = 0, radioBase = 20, maxPiezas = 120, andando = false, quietos = 0, visible = true;
 
@@ -77,7 +78,7 @@ function puñito(x, y, cuantas = 8, fuerza = 1) {
     const py = y + (Math.random() - 0.5) * 20;
     piezas.push({
       x: px, y: py, px: px - Math.cos(ang) * v, py: py - Math.sin(ang) * v, r,
-      img: fotos[(Math.random() * 4) | 0], rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, nace: performance.now(),
+      img: fotos[(Math.random() * fotos.length) | 0], esp: Math.random() < 0.5 ? -1 : 1, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, nace: performance.now(),
     });
   }
   while (piezas.length > maxPiezas) piezas.shift();
@@ -124,7 +125,9 @@ function dibujar() {
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
-    ctx.drawImage(p.img, -t / 2, -t / 2, t, t);
+    ctx.scale(p.esp, 1);
+    const k = p.img.naturalHeight / p.img.naturalWidth || 1;
+    ctx.drawImage(p.img, -t / 2, -t * k / 2, t, t * k);
     ctx.restore();
   }
 }
@@ -208,18 +211,22 @@ const escenario = document.getElementById('escenario');
 const estallido = document.getElementById('estallido');
 const detalle = document.getElementById('detalle');
 const nombreGigante = document.getElementById('nombre-gigante');
+const ingrediente = document.getElementById('vitrina-ingrediente');
+const picante = document.getElementById('picante');
+const picanteTexto = document.getElementById('picante-texto');
+const NIVELES = ['Sin picante', 'Picante suave', 'Picante medio', 'Muy picante'];
 const cuenta = document.getElementById('cuenta');
 const tabs = [...document.querySelectorAll('.sabor-tab')];
 let actual = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
 let cambiando = false;
 
-tabs.forEach((t) => { const img = new Image(); img.src = `assets/img/bolsas/${t.dataset.sabor}.webp`; });
+tabs.forEach((t) => { [`bolsas/${t.dataset.sabor}`].forEach((f) => { const img = new Image(); img.src = `assets/img/${f}.webp`; }); });
 
 function reventar() {
   if (sinMovimiento) return;
   for (let i = 0; i < 12; i++) {
     const p = document.createElement('img');
-    p.src = `assets/img/palomitas/palomita-${(i % 4) + 1}.webp`;
+    p.src = 'assets/img/palomitas/palomita.webp';
     p.alt = '';
     estallido.appendChild(p);
     const ang = (-90 + (Math.random() - 0.5) * 170) * Math.PI / 180;
@@ -241,6 +248,7 @@ async function elegir(i) {
   tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
   seccionSabores.style.setProperty('--color', tab.dataset.color);
   seccionSabores.style.setProperty('--tinta-sabor', tab.dataset.tinta);
+  seccionSabores.style.setProperty('--acento', tab.dataset.acento);
   cuenta.textContent = `${i + 1} de ${tabs.length}`;
 
   const dir = i > actual ? 1 : -1;
@@ -251,10 +259,15 @@ async function elegir(i) {
       { duration: 240, easing: 'ease-in', fill: 'forwards' });
     nombreGigante.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-12 * dir}%)`, opacity: 0 }],
       { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    ingrediente.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-60 * dir}px) scale(.6) rotate(${-30 * dir}deg)`, opacity: 0 }],
+      { duration: 240, easing: 'ease-in', fill: 'forwards' });
     await salida.finished;
   }
   bolsa.src = `assets/img/bolsas/${tab.dataset.sabor}.webp`;
-  bolsa.alt = `Bolsa de palomitas POPS & CO sabor ${tab.dataset.nombre}, 140 g`;
+  bolsa.alt = `Bolsa de palomitas pokos sabor ${tab.dataset.nombre}, 150 g`;
+  ingrediente.src = tab.querySelector('img').src;
+  picante.dataset.nivel = tab.dataset.picante;
+  picanteTexto.textContent = NIVELES[+tab.dataset.picante];
   nombreGigante.textContent = tab.dataset.nombre;
   document.getElementById('detalle-nombre').textContent = tab.dataset.nombre;
   document.getElementById('detalle-desc').textContent = tab.dataset.desc;
@@ -263,6 +276,9 @@ async function elegir(i) {
   if (!sinMovimiento) {
     salida.cancel();
     nombreGigante.getAnimations().forEach((a) => a.cancel());
+    ingrediente.getAnimations().forEach((a) => a.cancel());
+    ingrediente.animate([{ transform: `translateX(${60 * dir}px) scale(.5) rotate(${30 * dir}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 800, delay: 120, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' });
     nombreGigante.animate([{ transform: `translateX(${14 * dir}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
       { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1)' });
     bolsa.animate(
@@ -378,9 +394,9 @@ const aviso = document.getElementById('formulario-aviso');
 
 const textosInteres = {
   tienda: { negocio: 'Nombre de tu negocio', direccion: 'Colonia o dirección',
-    saludo: '¡Hola, POPS & CO! Me interesa vender sus palomitas en mi negocio.' },
+    saludo: '¡Hola, pokos! Me interesa vender sus palomitas en mi negocio.' },
   distribuidor: { negocio: 'Nombre de tu negocio o empresa', direccion: 'Zona donde vendes',
-    saludo: '¡Hola, POPS & CO! Me interesa ser distribuidor y conocer sus precios de mayoreo y pedido mínimo.' },
+    saludo: '¡Hola, pokos! Me interesa ser distribuidor y conocer sus precios de mayoreo y pedido mínimo.' },
 };
 const interesActual = () => formulario.elements.interes.value || 'tienda';
 const actualizarInteres = () => {
