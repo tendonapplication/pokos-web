@@ -4,6 +4,10 @@
 // Formato: 52 + 10 dígitos, sin espacios ni signos.
 const WHATSAPP = '526695059646'; // 669 505 9646
 
+// Sistema de pokos que recibe los pedidos. En la computadora se usa el servidor de prueba.
+const SISTEMA = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'http://127.0.0.1:8765' : 'https://popsandcompanies.chickenkiller.com';
+
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const conRaton = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 if (!sinMovimiento) document.documentElement.classList.add('js-mov');
@@ -45,170 +49,18 @@ if ('IntersectionObserver' in window) {
       enlaces.forEach((a) => a.classList.toggle('activo', a.getAttribute('href') === `#${e.target.id}`));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['inicio', 'sabores', 'negocios', 'distribuidores', 'nosotros', 'contacto']
+  ['inicio', 'sabores', 'negocios', 'distribuidores', 'nosotros']
     .forEach((id) => vigia.observe(document.getElementById(id)));
 }
 
-/* ---------- Portada: puñitos de palomitas con física ---------- */
-const lienzo = document.getElementById('lienzo');
-const ctx = lienzo.getContext('2d');
-// Palomita de plastilina de la etiqueta Tradicional (cada una cae con su propio giro y tamaño)
-const fotos = [(() => { const i = new Image(); i.src = 'assets/img/palomitas/palomita.webp'; return i; })()];
-const piezas = [];
-let ancho = 0, alto = 0, radioBase = 20, maxPiezas = 120, andando = false, quietos = 0, visible = true;
-
-function medirLienzo() {
-  const r = portada.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  ancho = r.width; alto = r.height;
-  lienzo.width = Math.round(ancho * dpr); lienzo.height = Math.round(alto * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  radioBase = Math.max(15, Math.min(27, ancho / 48));
-  maxPiezas = Math.round((ancho / (radioBase * 2)) * (ancho < 760 ? 4.6 : 3.6));
-  while (piezas.length > maxPiezas) piezas.shift();
-  piezas.forEach((p) => { p.x = Math.min(Math.max(p.x, p.r), ancho - p.r); p.px = p.x; });
-}
-
-function puñito(x, y, cuantas = 8, fuerza = 1) {
-  for (let i = 0; i < cuantas; i++) {
-    const r = radioBase * (0.8 + Math.random() * 0.45);
-    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-    const v = (3 + Math.random() * 5) * fuerza;
-    const px = x + (Math.random() - 0.5) * 30;
-    const py = y + (Math.random() - 0.5) * 20;
-    piezas.push({
-      x: px, y: py, px: px - Math.cos(ang) * v, py: py - Math.sin(ang) * v, r,
-      img: fotos[(Math.random() * fotos.length) | 0], esp: Math.random() < 0.5 ? -1 : 1, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, nace: performance.now(),
-    });
-  }
-  while (piezas.length > maxPiezas) piezas.shift();
-  quietos = 0;
-  arrancar();
-}
-
-function paso() {
-  const g = 0.42;
-  for (const p of piezas) {
-    const vx = (p.x - p.px) * 0.985;
-    const vy = (p.y - p.py) * 0.985;
-    p.px = p.x; p.py = p.y;
-    p.x += vx; p.y += vy + g;
-    p.rot += p.vr; p.vr *= 0.97;
-  }
-  for (let it = 0; it < 4; it++) {
-    for (let i = 0; i < piezas.length; i++) {
-      const a = piezas[i];
-      for (let j = i + 1; j < piezas.length; j++) {
-        const b = piezas[j];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const min = (a.r + b.r) * 0.86;
-        if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
-        const d2 = dx * dx + dy * dy;
-        if (d2 >= min * min || d2 === 0) continue;
-        const d = Math.sqrt(d2);
-        const empuje = (min - d) / d * 0.5;
-        a.x -= dx * empuje; a.y -= dy * empuje;
-        b.x += dx * empuje; b.y += dy * empuje;
-      }
-      if (a.y > alto - a.r * 0.7) { a.y = alto - a.r * 0.7; a.px += (a.x - a.px) * 0.3; }
-      if (a.x < a.r) a.x = a.r;
-      if (a.x > ancho - a.r) a.x = ancho - a.r;
-    }
-  }
-}
-
-function dibujar() {
-  ctx.clearRect(0, 0, ancho, alto);
-  for (const p of piezas) {
-    if (!p.img.complete) continue;
-    const t = p.r * 2.5;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rot);
-    ctx.scale(p.esp, 1);
-    const k = p.img.naturalHeight / p.img.naturalWidth || 1;
-    ctx.drawImage(p.img, -t / 2, -t * k / 2, t, t * k);
-    ctx.restore();
-  }
-}
-
-function bucle() {
-  if (!visible) { andando = false; return; }
-  paso();
-  dibujar();
-  let mov = 0;
-  for (const p of piezas) mov = Math.max(mov, Math.abs(p.x - p.px) + Math.abs(p.y - p.py));
-  quietos = mov < 0.15 ? quietos + 1 : 0;
-  if (quietos > 40) { andando = false; return; }
-  requestAnimationFrame(bucle);
-}
-function arrancar() { if (!andando && visible) { andando = true; requestAnimationFrame(bucle); } }
-
-medirLienzo();
-let reloj = null;
-window.addEventListener('resize', () => { clearTimeout(reloj); reloj = setTimeout(() => { medirLienzo(); quietos = 0; arrancar(); revisarEncabezado(); }, 150); });
-
-if (sinMovimiento) {
-  // Montón ya formado, sin animar
-  Promise.all(fotos.map((f) => f.decode().catch(() => {}))).then(() => {
-    for (let k = 0; k < maxPiezas * 0.7; k += 8) puñito(Math.random() * ancho, alto - 200 - Math.random() * 200, 8, 0.2);
-    andando = true;
-    for (let i = 0; i < 500; i++) paso();
-    andando = false;
-    dibujar();
-  });
-  portada.classList.add('lista');
-} else {
-  requestAnimationFrame(() => portada.classList.add('lista'));
-  Promise.all(fotos.map((f) => f.decode().catch(() => {}))).then(() => {
-    // Lluvia inicial: puñitos que caen desde arriba durante el primer segundo y medio
-    const total = Math.round(maxPiezas * 0.62);
-    let echadas = 0;
-    const lluvia = setInterval(() => {
-      const x = ancho * (0.08 + Math.random() * 0.84);
-      puñito(x, -40, 6, 0.6);
-      echadas += 6;
-      if (echadas >= total) clearInterval(lluvia);
-    }, 90);
-  });
-
-  // Tocar la portada echa un puñito donde tocas (no sobre botones ni enlaces)
-  portada.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button')) return;
-    const r = portada.getBoundingClientRect();
-    puñito(e.clientX - r.left, e.clientY - r.top, 9, 1.2);
-    portada.classList.add('tocada');
-  });
-
-  // Mover el ratón empuja suavemente las palomitas cercanas
-  if (conRaton) {
-    portada.addEventListener('pointermove', (e) => {
-      const r = portada.getBoundingClientRect();
-      const mx = e.clientX - r.left, my = e.clientY - r.top;
-      let movio = false;
-      for (const p of piezas) {
-        const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy, rad = 70;
-        if (d2 < rad * rad && d2 > 1) {
-          const d = Math.sqrt(d2), f = (rad - d) / rad * 2.2;
-          p.x += dx / d * f; p.y += dy / d * f - f * 0.4; p.vr += (Math.random() - 0.5) * 0.05;
-          movio = true;
-        }
-      }
-      if (movio) { quietos = 0; arrancar(); }
-    });
-  }
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { quietos = 0; arrancar(); } }).observe(portada);
-  }
-}
+/* ---------- Portada ---------- */
+requestAnimationFrame(() => portada.classList.add('lista'));
 
 /* ---------- Sabores ---------- */
 const seccionSabores = document.getElementById('sabores');
 const bolsa = document.getElementById('vitrina-bolsa');
 const giro = document.getElementById('giro');
 const escenario = document.getElementById('escenario');
-const estallido = document.getElementById('estallido');
 const detalle = document.getElementById('detalle');
 const nombreGigante = document.getElementById('nombre-gigante');
 const ingrediente = document.getElementById('vitrina-ingrediente');
@@ -221,25 +73,6 @@ let actual = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
 let cambiando = false;
 
 tabs.forEach((t) => { [`bolsas/${t.dataset.sabor}`].forEach((f) => { const img = new Image(); img.src = `assets/img/${f}.webp`; }); });
-
-function reventar() {
-  if (sinMovimiento) return;
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('img');
-    p.src = 'assets/img/palomitas/palomita.webp';
-    p.alt = '';
-    estallido.appendChild(p);
-    const ang = (-90 + (Math.random() - 0.5) * 170) * Math.PI / 180;
-    const dist = 140 + Math.random() * 160;
-    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
-    const tam = 0.6 + Math.random() * 0.8;
-    p.animate([
-      { transform: `translate(0, 40px) scale(${tam * 0.3}) rotate(0deg)`, opacity: 0 },
-      { transform: `translate(${dx * 0.6}px, ${dy * 0.8}px) scale(${tam}) rotate(${Math.random() * 180}deg)`, opacity: 1, offset: 0.4 },
-      { transform: `translate(${dx}px, ${dy + 260}px) scale(${tam}) rotate(${Math.random() * 360}deg)`, opacity: 0 },
-    ], { duration: 1200 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
-  }
-}
 
 async function elegir(i) {
   if (i === actual || cambiando) return;
@@ -284,7 +117,6 @@ async function elegir(i) {
     bolsa.animate(
       [{ transform: `translateX(${90 * dir}px) translateY(-40px) rotate(${14 * dir}deg) scale(.85)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
       { duration: 700, easing: 'cubic-bezier(.2,1.5,.4,1)' });
-    setTimeout(reventar, 200);
   }
   actual = i;
   cambiando = false;
@@ -304,7 +136,6 @@ tabs.forEach((t, i) => {
 });
 document.getElementById('anterior').addEventListener('click', (e) => { e.stopPropagation(); mover(-1); });
 document.getElementById('siguiente').addEventListener('click', (e) => { e.stopPropagation(); mover(1); });
-escenario.addEventListener('click', reventar);
 
 // Deslizar el dedo sobre la bolsa cambia de sabor
 let inicioX = null;
@@ -405,14 +236,24 @@ const actualizarInteres = () => {
   document.getElementById('etiqueta-direccion').textContent = t.direccion;
 };
 formulario.querySelectorAll('input[name="interes"]').forEach((r) => r.addEventListener('change', actualizarInteres));
-document.querySelectorAll('[data-interes]').forEach((b) => b.addEventListener('click', () => {
-  const radio = formulario.querySelector(`input[name="interes"][value="${b.dataset.interes}"]`);
-  if (radio) { radio.checked = true; actualizarInteres(); }
-}));
-document.querySelectorAll('a[href="#contacto"]:not([data-interes])').forEach((b) => b.addEventListener('click', () => {
-  formulario.querySelector('input[name="interes"][value="tienda"]').checked = true;
-  actualizarInteres();
-}));
+/* ---------- «Quiero hacer pedido»: abre el apartado y sus tres opciones ---------- */
+const apartado = document.getElementById('pedido');
+const opciones = [...apartado.querySelectorAll('[data-opcion]')];
+const elegirOpcion = (cual) => {
+  opciones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.opcion === cual)));
+  document.getElementById('pedir-form').hidden = cual !== 'paquetes';
+  formulario.hidden = cual === 'paquetes';
+  if (cual !== 'paquetes') {
+    formulario.querySelector(`input[name="interes"][value="${cual}"]`).checked = true;
+    actualizarInteres();
+  }
+};
+opciones.forEach((b) => b.addEventListener('click', () => elegirOpcion(b.dataset.opcion)));
+elegirOpcion('paquetes');
+apartado.hidden = location.hash !== '#pedido';
+if (!apartado.hidden) apartado.scrollIntoView();
+document.querySelectorAll('a[href="#pedido"]').forEach((a) => a.addEventListener('click', () => { apartado.hidden = false; }));
+window.addEventListener('hashchange', () => { if (location.hash === '#pedido') apartado.hidden = false; });
 
 formulario.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -445,4 +286,69 @@ formulario.addEventListener('submit', (e) => {
   const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lineas.join('\n'))}`;
   window.open(url, '_blank', 'noopener');
   aviso.textContent = '¡Listo! Se abrió WhatsApp con tu mensaje.';
+});
+
+/* ---------- Hacer pedido: al sistema y, si quiere, también por WhatsApp ---------- */
+const pedir = document.getElementById('pedir-form');
+const cantidades = [...pedir.querySelectorAll('input[data-sabor]')];
+const leer = (i) => Math.min(500, Math.max(0, Math.floor(Number(i.value) || 0)));
+const totalPaquetes = () => cantidades.reduce((a, i) => a + leer(i), 0);
+const pintarTotal = () => {
+  const t = totalPaquetes();
+  document.getElementById('pedir-total').textContent = `${t} paquete${t === 1 ? '' : 's'}`;
+  cantidades.forEach((i) => i.closest('.pedir__sabor').classList.toggle('elegido', leer(i) > 0));
+};
+pedir.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-paso]');
+  if (!b) return;
+  const i = b.parentElement.querySelector('input');
+  i.value = Math.min(500, Math.max(0, leer(i) + Number(b.dataset.paso)));
+  pintarTotal();
+});
+pedir.addEventListener('input', pintarTotal);
+
+pedir.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const avisoP = document.getElementById('pedir-aviso');
+  const wa = document.getElementById('pedir-wa');
+  const boton = pedir.querySelector('button[type="submit"]');
+  const d = new FormData(pedir);
+  const val = (k) => (d.get(k) || '').trim();
+  const fallo = (t) => { avisoP.textContent = t; avisoP.classList.add('error'); };
+  avisoP.classList.remove('error');
+  wa.hidden = true;
+
+  const tel = val('telefono').replace(/\D/g, '').slice(-10);
+  if (!totalPaquetes()) return fallo('Elige al menos un paquete.');
+  if (val('nombre').length < 2) return fallo('Escribe tu nombre.');
+  if (tel.length !== 10) return fallo('Escribe tu teléfono con 10 dígitos.');
+  if (val('direccion').length < 5) return fallo('Escribe la dirección de entrega.');
+
+  const pedido = { nombre: val('nombre'), telefono: tel, direccion: val('direccion'), nota: val('nota'), sitio: val('sitio'), cantidades: {} };
+  cantidades.forEach((i) => { if (leer(i)) pedido.cantidades[i.dataset.sabor] = leer(i); });
+  const lineas = ['¡Hola, pokos! Quiero hacer un pedido.',
+    ...Object.entries(pedido.cantidades).map(([s, q]) => `• ${s}: ${q}`),
+    `Nombre: ${pedido.nombre}`, `Teléfono: ${tel}`, `Dirección: ${pedido.direccion}`];
+  if (pedido.nota) lineas.push(`Nota: ${pedido.nota}`);
+  wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lineas.join('\n'))}`;
+
+  boton.disabled = true;
+  avisoP.textContent = 'Enviando…';
+  const corta = new AbortController();
+  const reloj = setTimeout(() => corta.abort(), 10000);
+  try {
+    // text/plain: petición sencilla, sin consulta previa del navegador
+    const r = await fetch(`${SISTEMA}/api/web/pedido`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(pedido), signal: corta.signal });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(res.error || '');
+    avisoP.textContent = '¡Recibimos tu pedido! Te llamamos para confirmarlo.';
+    pedir.reset();
+    pintarTotal();
+  } catch (err) {
+    fallo(`${err.message && err.name === 'Error' ? err.message : 'No pudimos recibirlo aquí.'} Mándalo por WhatsApp con el botón.`);
+  } finally {
+    clearTimeout(reloj);
+    boton.disabled = false;
+    wa.hidden = false;
+  }
 });

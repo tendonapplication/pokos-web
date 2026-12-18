@@ -600,3 +600,59 @@ a { color: inherit; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .cinta__pista { animation: none; }
 }
+
+/* ---------- Hacer pedido ---------- */
+.pedir { padding: clamp(56px, 8vw, 100px) 0; background: var(--maiz); }
+.pedir h2 { margin-bottom: 36px; }
+.pedir__sabores { list-style: none; padding: 0; margin: 0 0 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.pedir__sabor { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px; background: var(--blanco); border: 2px solid transparent; border-radius: 18px; box-shadow: 0 12px 30px -18px rgba(42, 15, 69, .45); transition: border-color .2s; }
+.pedir__sabor.elegido { border-color: var(--morado); }
+.pedir__sabor img { height: 170px; width: auto; }
+.pedir__nombre { font: 600 1rem var(--fuente-info); color: var(--morado-noche); text-align: center; }
+.pedir__cant { display: flex; align-items: center; gap: 6px; }
+.pedir__cant button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--morado-claro); color: var(--morado-noche); font: 700 1.4rem var(--fuente-info); cursor: pointer; }
+.pedir__cant input { width: 58px; height: 44px; text-align: center; font: 700 1.2rem var(--fuente-info); border: 1px solid rgba(42, 15, 69, .25); border-radius: 10px; -moz-appearance: textfield; }
+.pedir__cant input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.pedir__datos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.pedir__ancho { grid-column: 1 / -1; }
+.pedir__trampa { position: absolute; left: -9999px; }
+.pedir__pie { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: 10px; }
+.pedir__total { font: 700 1.6rem var(--fuente-info); color: var(--morado-noche); margin: 0; }
+.pedir__aviso { min-height: 1.5em; font-weight: 600; color: var(--morado-noche); }
+.pedir__aviso.error { color: #A21010; }
+@media (max-width: 640px) {
+  .pedir__sabores { grid-template-columns: 1fr 1fr; }
+  .pedir__datos { grid-template-columns: 1fr; }
+}
+
+/* ---------- Estilo más sobrio: sin escenas de caricatura ni botones que rebotan ---------- */
+.ruta__calle, .tiendita, .paisaje, .paso__dibujo, .sabores__ingrediente, .portada__resplandor { display: none; }
+.portada__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portada::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(20, 8, 32, .88) 0%, rgba(20, 8, 32, .6) 42%, rgba(20, 8, 32, 0) 75%); }
+.portada__bolsas { z-index: 2; filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .55)); }
+.galeria { display: grid; grid-template-columns: 1fr 1fr; }
+.galeria img { width: 100%; height: clamp(220px, 34vw, 440px); object-fit: cover; }
+@media (max-width: 640px) { .galeria { grid-template-columns: 1fr; } .portada::after { background: rgba(20, 8, 32, .66); } }
+.tiendita-fila { display: flex; justify-content: center; text-align: center; }
+.boton, .boton:hover, .boton:active { transform: none; box-shadow: none; }
+.boton { transition: filter .2s ease, background-color .2s ease; }
+.boton:hover { filter: brightness(1.07); }
+.nosotros { background: linear-gradient(var(--maiz), var(--maiz-oscuro)); }
+.nota, .nota:focus-within { rotate: 0deg; }
+
+/* ---------- Un solo botón arriba y las tres opciones ---------- */
+.pedir[hidden], .pedir form[hidden], .interes[hidden] { display: none; }
+.pedir h2 { margin-bottom: 20px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.opciones button { min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--morado); background: transparent; color: var(--morado-noche); font: 700 1rem var(--fuente-info); cursor: pointer; }
+.opciones button[aria-pressed="true"] { background: var(--morado); color: var(--blanco); }
+.pedir .nota { max-width: 560px; }
+@media (max-width: 640px) { .opciones { flex-direction: column; } }
+@media (max-width: 640px) {
+  .pedir__sabores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pedir__sabor { min-width: 0; padding: 14px 6px; }
+  .pedir__cant { gap: 4px; }
+  .pedir__cant button { width: 40px; height: 40px; flex: 0 0 40px; }
+  .pedir__cant input { width: 46px; height: 40px; }
+  .pedir__datos { grid-template-columns: minmax(0, 1fr); }
+}

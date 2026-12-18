@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/bolsas/cheddar.webp">
+  <link rel="preload" as="image" href="assets/img/fotos/portada.jpg">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -57,7 +57,7 @@
         <a href="#negocios">Para tu negocio</a>
         <a href="#distribuidores">Distribuidores</a>
         <a href="#nosotros">Nosotros</a>
-        <a href="#contacto" class="boton boton--amarillo boton--chico">Véndelas en tu tienda</a>
+        <a href="#pedido" class="boton boton--amarillo boton--chico">Quiero hacer pedido</a>
       </nav>
     </div>
   </header>
@@ -66,14 +66,12 @@
 
     <!-- INICIO: palomitas que caen y se amontonan -->
     <section class="portada" id="inicio">
-      <div class="portada__pixeles" aria-hidden="true"></div>
-      <div class="portada__resplandor" aria-hidden="true"></div>
+      <img class="portada__foto" src="assets/img/fotos/portada.jpg" alt="Palomitas de maíz recién hechas saliendo de una bolsa de papel" width="1920" height="1280">
       <div class="portada__bolsas" aria-hidden="true">
         <img class="pb pb--1" src="assets/img/bolsas/tradicional.webp" alt="" width="540" height="1200">
         <img class="pb pb--2" src="assets/img/bolsas/adobado.webp" alt="" width="540" height="1200">
         <img class="pb pb--3" src="assets/img/bolsas/cheddar.webp" alt="" width="540" height="1200">
       </div>
-      <canvas class="portada__lienzo" id="lienzo" aria-hidden="true"></canvas>
 
       <div class="contenedor portada__texto">
         <p class="portada__nuevo"><span>Nuevo nombre</span> Antes POPS &amp; CO, ahora pokos</p>
@@ -84,16 +82,8 @@
           <span class="pt" aria-hidden="true">antojo.</span>
         </h1>
         <p class="portada__intro">Palomitas de maíz hechas en Delicias, Chihuahua. Paquetes de 150&nbsp;g y una forma muy sencilla de tenerlas en tu negocio: nosotros las llevamos y tú ganas por cada venta.</p>
-        <div class="botones">
-          <a href="#negocios" class="boton boton--amarillo">Quiero venderlas</a>
-          <a href="#distribuidores" class="boton boton--claro">Quiero distribuirlas</a>
-        </div>
       </div>
 
-      <p class="portada__pista" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 11V5a2 2 0 1 1 4 0v5m0-1a2 2 0 1 1 4 0v2m0-1a2 2 0 1 1 4 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.5 15a1.8 1.8 0 0 1 3-2L9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Toca la pantalla y echa un puñito
-      </p>
     </section>
 
     <!-- CINTA -->
@@ -103,6 +93,114 @@
         <span>Tradicional</span><i></i><span>Cheddar</span><i></i><span>Queso jalapeño</span><i></i><span>Habanero</span><i></i><span>Adobado</span><i></i>
       </div>
     </div>
+
+    <!-- HACER PEDIDO: llega al sistema de pokos (POST /api/web/pedido) y se puede mandar también por WhatsApp -->
+    <section class="pedir" id="pedido">
+      <div class="contenedor">
+        <p class="sobretitulo">Hacer pedido</p>
+        <h2>¿Qué quieres hacer?</h2>
+        <div class="opciones" role="group" aria-label="Qué quieres hacer">
+          <button type="button" data-opcion="paquetes" aria-pressed="true">Pedir paquetes</button>
+          <button type="button" data-opcion="tienda" aria-pressed="false">Vender en mi tienda</button>
+          <button type="button" data-opcion="distribuidor" aria-pressed="false">Distribuir</button>
+        </div>
+        <form id="pedir-form" novalidate>
+          <ul class="pedir__sabores">
+          <li class="pedir__sabor">
+            <img src="assets/img/bolsas/tradicional.webp" alt="" width="540" height="1200" loading="lazy">
+            <span class="pedir__nombre">Tradicional</span>
+            <span class="pedir__cant">
+              <button type="button" data-paso="-1" aria-label="Quitar un paquete de Tradicional">−</button>
+              <input type="number" inputmode="numeric" min="0" max="500" value="0" data-sabor="Tradicional" aria-label="Paquetes de Tradicional">
+              <button type="button" data-paso="1" aria-label="Agregar un paquete de Tradicional">+</button>
+            </span>
+          </li>
+          <li class="pedir__sabor">
+            <img src="assets/img/bolsas/cheddar.webp" alt="" width="540" height="1200" loading="lazy">
+            <span class="pedir__nombre">Cheddar</span>
+            <span class="pedir__cant">
+              <button type="button" data-paso="-1" aria-label="Quitar un paquete de Cheddar">−</button>
+              <input type="number" inputmode="numeric" min="0" max="500" value="0" data-sabor="Cheddar" aria-label="Paquetes de Cheddar">
+              <button type="button" data-paso="1" aria-label="Agregar un paquete de Cheddar">+</button>
+            </span>
+          </li>
+          <li class="pedir__sabor">
+            <img src="assets/img/bolsas/queso-jalapeno.webp" alt="" width="540" height="1200" loading="lazy">
+            <span class="pedir__nombre">Queso jalapeño</span>
+            <span class="pedir__cant">
+              <button type="button" data-paso="-1" aria-label="Quitar un paquete de Queso jalapeño">−</button>
+              <input type="number" inputmode="numeric" min="0" max="500" value="0" data-sabor="Jalapeño" aria-label="Paquetes de Queso jalapeño">
+              <button type="button" data-paso="1" aria-label="Agregar un paquete de Queso jalapeño">+</button>
+            </span>
+          </li>
+          <li class="pedir__sabor">
+            <img src="assets/img/bolsas/habanero.webp" alt="" width="540" height="1200" loading="lazy">
+            <span class="pedir__nombre">Habanero</span>
+            <span class="pedir__cant">
+              <button type="button" data-paso="-1" aria-label="Quitar un paquete de Habanero">−</button>
+              <input type="number" inputmode="numeric" min="0" max="500" value="0" data-sabor="Habanero" aria-label="Paquetes de Habanero">
+              <button type="button" data-paso="1" aria-label="Agregar un paquete de Habanero">+</button>
+            </span>
+          </li>
+          <li class="pedir__sabor">
+            <img src="assets/img/bolsas/adobado.webp" alt="" width="540" height="1200" loading="lazy">
+            <span class="pedir__nombre">Adobado</span>
+            <span class="pedir__cant">
+              <button type="button" data-paso="-1" aria-label="Quitar un paquete de Adobado">−</button>
+              <input type="number" inputmode="numeric" min="0" max="500" value="0" data-sabor="Adobado" aria-label="Paquetes de Adobado">
+              <button type="button" data-paso="1" aria-label="Agregar un paquete de Adobado">+</button>
+            </span>
+          </li>
+          </ul>
+          <div class="pedir__datos">
+            <label class="campo">Nombre de quien solicita
+              <input type="text" name="nombre" autocomplete="name" maxlength="60" required>
+            </label>
+            <label class="campo">Teléfono (10 dígitos)
+              <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" required>
+            </label>
+            <label class="campo pedir__ancho">Dirección de entrega
+              <input type="text" name="direccion" autocomplete="street-address" maxlength="160" required>
+            </label>
+            <label class="campo pedir__ancho"><span>Nota <span class="opcional">(opcional)</span></span>
+              <input type="text" name="nota" maxlength="200">
+            </label>
+            <input type="text" name="sitio" class="pedir__trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+          <div class="pedir__pie">
+            <p class="pedir__total" id="pedir-total" aria-live="polite">0 paquetes</p>
+            <button type="submit" class="boton boton--morado">Enviar pedido</button>
+          </div>
+          <p class="pedir__aviso" id="pedir-aviso" role="status"></p>
+          <a class="boton boton--amarillo" id="pedir-wa" target="_blank" rel="noopener" hidden>Enviarlo también por WhatsApp</a>
+        </form>
+        <form class="nota" id="formulario" novalidate>
+          <div class="nota__cabeza">
+            <img src="assets/img/logo/pokos-nombre-morado.svg" alt="pokos" width="555" height="270">
+            <span>Nota de pedido</span>
+          </div>
+          <fieldset class="interes" hidden>
+            <legend>Me interesa</legend>
+            <label class="interes__opcion"><input type="radio" name="interes" value="tienda" checked> <span>Venderlas en mi negocio</span></label>
+            <label class="interes__opcion"><input type="radio" name="interes" value="distribuidor"> <span>Ser distribuidor</span></label>
+          </fieldset>
+          <label class="campo">Tu nombre
+            <input type="text" name="nombre" autocomplete="name" required>
+          </label>
+          <label class="campo"><span id="etiqueta-negocio">Nombre de tu negocio</span>
+            <input type="text" name="negocio" autocomplete="organization" required>
+          </label>
+          <label class="campo"><span id="etiqueta-direccion">Colonia o dirección</span>
+            <input type="text" name="direccion" autocomplete="street-address">
+          </label>
+          <label class="campo"><span>Mensaje <span class="opcional">(opcional)</span></span>
+            <textarea name="mensaje" rows="2"></textarea>
+          </label>
+          <button type="submit" class="boton boton--morado boton--ancho">Enviar por WhatsApp</button>
+          <p class="nota__aviso" id="formulario-aviso" role="status"></p>
+        </form>
+      </div>
+    </section>
 
     <!-- SABORES -->
     <section class="sabores" id="sabores" style="--color:#F98002; --tinta-sabor:#3B1C08; --acento:#FFE03D">
@@ -157,7 +255,6 @@
           <div class="sabores__giro" id="giro">
             <img class="sabores__bolsa" id="vitrina-bolsa" src="assets/img/bolsas/cheddar.webp" alt="Bolsa de palomitas pokos sabor Cheddar, 150 g" width="540" height="1200">
           </div>
-          <div class="sabores__estallido" id="estallido" aria-hidden="true"></div>
           <div class="sabores__flechas">
             <button class="flecha" id="anterior" aria-label="Sabor anterior"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <span class="sabores__cuenta" id="cuenta" aria-hidden="true">2 de 5</span>
@@ -166,6 +263,12 @@
         </div>
       </div>
     </section>
+
+    <!-- FOTOS -->
+    <div class="galeria">
+      <img src="assets/img/fotos/blancas.jpg" alt="Palomitas de maíz vistas de cerca" width="1920" height="1280" loading="lazy">
+      <img src="assets/img/fotos/mantequilla.jpg" alt="Palomitas con mantequilla vistas de cerca" width="1920" height="1440" loading="lazy">
+    </div>
 
     <!-- PARA TU NEGOCIO -->
     <section class="negocios" id="negocios">
@@ -220,30 +323,6 @@
         </ol>
       </div>
 
-      <div class="contenedor tiendita-fila">
-        <div class="tiendita" role="img" aria-label="Tiendita con los cinco sabores de pokos en el aparador: Tradicional, Cheddar, Queso jalapeño, Habanero y Adobado">
-          <div class="tiendita__letrero">Tu tienda</div>
-          <div class="tiendita__toldo"></div>
-          <div class="tiendita__muro">
-            <div class="tiendita__aparador">
-              <div class="tiendita__bolsas">
-                <img src="assets/img/bolsas/tradicional.webp" alt="" width="540" height="1200" loading="lazy">
-                <img src="assets/img/bolsas/cheddar.webp" alt="" width="540" height="1200" loading="lazy">
-                <img src="assets/img/bolsas/queso-jalapeno.webp" alt="" width="540" height="1200" loading="lazy">
-                <img src="assets/img/bolsas/habanero.webp" alt="" width="540" height="1200" loading="lazy">
-                <img src="assets/img/bolsas/adobado.webp" alt="" width="540" height="1200" loading="lazy">
-              </div>
-              <div class="tiendita__repisa"></div>
-            </div>
-            <div class="tiendita__puerta"><span>Abierto</span></div>
-          </div>
-          <div class="tiendita__banqueta"></div>
-        </div>
-        <div class="tiendita__texto">
-          <p>¿Tienes una tienda de abarrotes, minisúper o expendio en Delicias?</p>
-          <a href="#contacto" class="boton boton--morado">Quiero tenerlas en mi negocio</a>
-        </div>
-      </div>
     </section>
 
     <!-- DISTRIBUIDORES -->
@@ -271,7 +350,6 @@
               <div><h3>Tus clientes son tuyos</h3><p>Tú atiendes a tus tiendas y puntos de venta; nosotros te surtimos.</p></div>
             </li>
           </ul>
-          <a href="#contacto" class="boton boton--amarillo" data-interes="distribuidor">Quiero ser distribuidor</a>
         </div>
 
         <div class="caja" id="caja" aria-hidden="true">
@@ -342,43 +420,6 @@
       </div>
     </section>
 
-    <!-- CONTACTO -->
-    <section class="contacto" id="contacto">
-      <div class="contenedor contacto__fila">
-        <div class="contacto__texto">
-          <h2>¿Las quieres en tu negocio o distribuirlas?</h2>
-          <p>Déjanos tus datos y te escribimos por WhatsApp para platicar.</p>
-          <p class="contacto__linea">Línea para pedidos<br><a href="https://wa.me/526695059646">669 505 9646</a></p>
-        </div>
-
-        <form class="nota" id="formulario" novalidate>
-          <div class="nota__cabeza">
-            <img src="assets/img/logo/pokos-nombre-morado.svg" alt="pokos" width="555" height="270">
-            <span>Nota de pedido</span>
-          </div>
-          <fieldset class="interes">
-            <legend>Me interesa</legend>
-            <label class="interes__opcion"><input type="radio" name="interes" value="tienda" checked> <span>Venderlas en mi negocio</span></label>
-            <label class="interes__opcion"><input type="radio" name="interes" value="distribuidor"> <span>Ser distribuidor</span></label>
-          </fieldset>
-          <label class="campo">Tu nombre
-            <input type="text" name="nombre" autocomplete="name" required>
-          </label>
-          <label class="campo"><span id="etiqueta-negocio">Nombre de tu negocio</span>
-            <input type="text" name="negocio" autocomplete="organization" required>
-          </label>
-          <label class="campo"><span id="etiqueta-direccion">Colonia o dirección</span>
-            <input type="text" name="direccion" autocomplete="street-address">
-          </label>
-          <label class="campo"><span>Mensaje <span class="opcional">(opcional)</span></span>
-            <textarea name="mensaje" rows="2"></textarea>
-          </label>
-          <button type="submit" class="boton boton--morado boton--ancho">Enviar por WhatsApp</button>
-          <p class="nota__aviso" id="formulario-aviso" role="status"></p>
-        </form>
-      </div>
-    </section>
-
   </main>
 
   <footer class="pie">
@@ -392,7 +433,7 @@
         <a href="#negocios">Para tu negocio</a>
         <a href="#distribuidores">Distribuidores</a>
         <a href="#nosotros">Nosotros</a>
-        <a href="#contacto">Contacto</a>
+        <a href="#pedido">Hacer pedido</a>
       </nav>
     </div>
     <div class="contenedor pie__legal">

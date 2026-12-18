@@ -11,6 +11,7 @@ Página estática: no necesita instalar nada ni compilar.
   (el número está en la constante `WHATSAPP`).
 - `assets/img/logo/`: logos de pokos en SVG (combinado, nombre solo y palomita).
 - `assets/img/ingredientes/`: ilustraciones de plastilina de cada sabor.
+- `assets/img/fotos/`: fotos de palomitas de Pexels (uso comercial libre): portada 35793292, blancas 806880, mantequilla 6981622.
 - `assets/img/bolsas/`: bolsas de celofán con la etiqueta de cada sabor (generadas).
 - `assets/original/etiquetas/`: etiquetas FINAL de pokos (de los PDF por sabor).
 - `herramientas/preparar_pokos.py`: copia logos, etiquetas e ilustraciones desde «POKOS MATERIAL» del escritorio (requiere `pip install pillow pymupdf`).
