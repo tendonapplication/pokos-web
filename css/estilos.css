@@ -92,7 +92,7 @@ a { color: inherit; }
 
 /* ---------- Barra superior y encabezado ---------- */
 .barra-superior { background: var(--morado-noche); color: #CDBDE3; font: 400 .82rem/1 var(--fuente-sub); border-bottom: 1px solid rgba(255, 255, 255, .08); }
-.barra-superior__fila { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; }
+.barra-superior__fila { display: flex; justify-content: flex-end; gap: 16px; padding: 9px 0; }
 .barra-superior p { margin: 0; }
 .barra-superior strong, .barra-superior a { color: var(--amarillo); font-weight: 700; text-decoration: none; }
 
@@ -543,7 +543,6 @@ a { color: inherit; }
 @media (max-width: 760px) {
   body { font-size: 17px; }
   .barra-superior__fila { justify-content: center; }
-  .barra-superior__fila p:first-child { display: none; }
   .encabezado__fila { height: 60px; }
   .encabezado__logo, .encabezado__logo img { width: 112px; }
 
